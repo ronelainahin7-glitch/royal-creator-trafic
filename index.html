@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ROYAL CREATOR – TRAFFIC ENGINE</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --card: #141923;
+      --card-2: #1b2230;
+      --border: #273144;
+      --text: #f3f6fc;
+      --muted: #93a1b8;
+      --gold: #e5b84b;
+      --gold-dim: rgba(229, 184, 75, 0.14);
+      --green: #2ecc71;
+      --red: #ff5c5c;
+      --blue: #4ea1ff;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 86px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 14, 20, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand { font-weight: 800; letter-spacing: 0.6px; font-size: 15px; color: var(--gold); }
+    .badge {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: var(--gold);
+      border: 1px solid rgba(229, 184, 75, 0.35);
+      font-weight: 600;
+    }
+    .badge.cloud { background: rgba(46, 204, 113, 0.15); color: var(--green); border-color: rgba(46, 204, 113, 0.35); }
+    main { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    h2 { margin: 0 0 12px 0; font-size: 17px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 12px; color: var(--muted); }
+    .kpi-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 5px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gold);
+      color: #111;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    button.small { width: auto; padding: 7px 11px; margin-top: 0; font-size: 12px; }
+    button.danger { background: rgba(255, 92, 92, 0.16); color: var(--red); border: 1px solid rgba(255, 92, 92, 0.35); }
+    .item {
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .item-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .item-title { font-weight: 700; font-size: 15px; }
+    .item-sub { font-size: 12px; color: var(--muted); margin-top: 4px; word-break: break-all; }
+    .row-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(11, 14, 20, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      margin: 0;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+    .nav-btn.active { color: var(--gold); background: var(--gold-dim); }
+    .toast {
+      position: fixed;
+      top: 64px; left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid var(--gold);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 99;
+      display: none;
+    }
+    .hidden { display: none !important; }
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(78, 161, 255, 0.16);
+      color: var(--blue);
+    }
+    #lockScreen {
+      position: fixed; inset: 0; background: var(--bg); z-index: 100;
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="lockScreen" class="hidden">
+  <div class="card" style="width:100%;max-width:380px">
+    <div class="brand" style="margin-bottom:6px">ROYAL CREATOR – TRAFFIC ENGINE</div>
+    <p class="item-sub">Accès privé sans bot Telegram</p>
+    <label>Mot de passe administrateur</label>
+    <input type="password" id="unlockInput" placeholder="Entrez votre mot de passe" />
+    <button type="button" onclick="unlockApp()">Déverrouiller</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div>
+    <div class="brand">ROYAL CREATOR</div>
+    <div style="font-size:11px;color:var(--muted)">TRAFFIC ENGINE • SANS BOT TELEGRAM</div>
+  </div>
+  <span id="syncBadge" class="badge">MODE LOCAL</span>
+</header>
+
+<main>
+  <section id="tab-dashboard">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Clics / Redirections</div><div class="kpi-val" id="kpiClicks">0</div></div>
+      <div class="kpi"><div class="kpi-label">Conversions</div><div class="kpi-val" id="kpiConv">0</div></div>
+      <div class="kpi"><div class="kpi-label">Liens actifs</div><div class="kpi-val" id="kpiLinks">0</div></div>
+      <div class="kpi"><div class="kpi-label">Destinations TG</div><div class="kpi-val" id="kpiDest">0</div></div>
+    </div>
+
+    <div class="card">
+      <div class="item-head">
+        <h2>Performance des liens</h2>
+        <button type="button" class="secondary small" onclick="syncFromCloud(true)">Actualiser</button>
+      </div>
+      <div class="row-actions" style="margin-top:8px">
+        <select id="filterSource" onchange="renderAll()" style="width:auto;padding:6px 10px;font-size:12px">
+          <option value="">Toutes sources</option>
+          <option value="tiktok">TikTok</option>
+          <option value="instagram">Instagram</option>
+          <option value="snapchat">Snapchat</option>
+          <option value="x">X / Twitter</option>
+          <option value="youtube">YouTube</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="autre">Autre</option>
+        </select>
+        <select id="filterCreator" onchange="renderAll()" style="width:auto;padding:6px 10px;font-size:12px"></select>
+      </div>
+      <div id="dashboardLinksList"></div>
+    </div>
+  </section>
+
+  <section id="tab-links" class="hidden">
+    <div class="card">
+      <h2>Nouveau lien de suivi (sans bot)</h2>
+      <form onsubmit="handleCreateLink(event)">
+        <label>Code court (slug)</label>
+        <input id="linkSlug" placeholder="ex: lena-tiktok-01" required />
+        <label>Source de trafic</label>
+        <select id="linkSource">
+          <option value="tiktok">TikTok</option>
+          <option value="instagram">Instagram</option>
+          <option value="snapchat">Snapchat</option>
+          <option value="x">X / Twitter</option>
+          <option value="youtube">YouTube</option>
+          <option value="whatsapp">WhatsApp</option>
+          <option value="autre">Autre</option>
+        </select>
+        <label>Campagne</label>
+        <select id="linkCampaign"></select>
+        <label>Créatrice</label>
+        <select id="linkCreator"></select>
+        <label>Destination Telegram cible</label>
+        <select id="linkDestination" required></select>
+        <button type="submit">Créer le lien de suivi</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Nouvelle campagne</h2>
+      <form onsubmit="handleCreateCampaign(event)">
+        <label>Nom de la campagne</label>
+        <input id="campName" placeholder="ex: Lancement Décembre" required />
+        <label>Source principale</label>
+        <input id="campSource" placeholder="ex: TikTok Bio" required />
+        <label>Objectif</label>
+        <input id="campObj" placeholder="ex: Redirection Canal VIP" />
+        <button type="submit" class="secondary">Ajouter la campagne</button>
+      </form>
+      <div id="campaignsList"></div>
+    </div>
+  </section>
+
+  <section id="tab-telegram" class="hidden">
+    <div class="card">
+      <h2>Enregistrer une destination Telegram</h2>
+      <p class="item-sub" style="margin-bottom:10px">Enregistrement manuel : aucun bot, aucun BotFather, aucun token requis.</p>
+      <form onsubmit="handleCreateDestination(event)">
+        <label>Nom de la destination</label>
+        <input id="destLabel" placeholder="ex: Canal VIP Léna" required />
+        <label>Type de destination</label>
+        <select id="destType">
+          <option value="channel">Canal Telegram</option>
+          <option value="group">Groupe Telegram</option>
+          <option value="private_link">Lien d'invitation privé</option>
+          <option value="creator_promo">Lien promotionnel créatrice</option>
+        </select>
+        <label>URL Telegram exacte</label>
+        <input id="destUrl" type="url" placeholder="https://t.me/..." required />
+        <label>Créatrice associée</label>
+        <select id="destCreator"></select>
+        <button type="submit">Enregistrer la destination</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Destinations enregistrées</h2>
+      <div id="destinationsList"></div>
+    </div>
+  </section>
+
+  <section id="tab-creators" class="hidden">
+    <div class="card">
+      <h2>Ajouter une créatrice</h2>
+      <form onsubmit="handleCreateCreator(event)">
+        <label>Nom / Pseudo</label>
+        <input id="creatorName" placeholder="ex: Léna" required />
+        <label>Thématique / Niche</label>
+        <input id="creatorNiche" placeholder="ex: Lifestyle / VIP" />
+        <button type="submit">Ajouter la créatrice</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Créatrices actives</h2>
+      <div id="creatorsList"></div>
+    </div>
+  </section>
+
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>Connexion Supabase (Cloud temps réel)</h2>
+      <p class="item-sub">Permet de compter les vrais clics de tous vos visiteurs externes depuis n'importe quel téléphone.</p>
+      <label>Supabase Project URL</label>
+      <input id="cfgUrl" placeholder="https://xxxx.supabase.co" />
+      <label>Supabase Anon Public Key</label>
+      <input id="cfgKey" placeholder="eyJhbGciOi..." />
+      <label>Mot de passe admin (optionnel)</label>
+      <input id="cfgPass" type="password" placeholder="Protéger l'ouverture sur iPhone" />
+      <button type="button" onclick="saveSettings()">Enregistrer et connecter</button>
+    </div>
+
+    <div class="card">
+      <h2>Sauvegarde & Export</h2>
+      <button type="button" class="secondary" onclick="exportBackup()">Exporter mes données (JSON)</button>
+      <button type="button" class="secondary" onclick="exportCsv()">Exporter les liens (CSV)</button>
+      <label style="margin-top:14px">Importer une sauvegarde JSON</label>
+      <input type="file" accept=".json" onchange="importBackup(event)" />
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Stats</button>
+  <button type="button" class="nav-btn" data-tab="links" onclick="switchTab('links')">Liens</button>
+  <button type="button" class="nav-btn" data-tab="telegram" onclick="switchTab('telegram')">Telegram</button>
+  <button type="button" class="nav-btn" data-tab="creators" onclick="switchTab('creators')">Créatrices</button>
+  <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">Cloud</button>
+</nav>
+
+<script>
+  const STORAGE_KEY = "rc_traffic_engine_final_v1";
+  const TAB_KEY = "rc_active_tab_final_v1";
+
+  let state = {
+    settings: { supabaseUrl: "", supabaseKey: "", adminPass: "" },
+    creators: [],
+    destinations: [],
+    campaigns: [],
+    links: []
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed, settings: { ...state.settings, ...(parsed.settings || {}) } };
+      }
+    } catch (e) {}
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.style.display = "block";
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+  }
+
+  function uid() {
+    return crypto.randomUUID ? crypto.randomUUID() : "id-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll("main > section").forEach(s => s.classList.add("hidden"));
+    const target = document.getElementById("tab-" + tab);
+    if (target) target.classList.remove("hidden");
+    document.querySelectorAll(".nav-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.tab === tab);
+    });
+    try { localStorage.setItem(TAB_KEY, tab); } catch (e) {}
+  }
+
+  function isCloudReady() {
+    return Boolean(state.settings.supabaseUrl && state.settings.supabaseKey);
+  }
+
+  async function sbFetch(path, options = {}) {
+    const url = state.settings.supabaseUrl.replace(/\/$/, "") + "/rest/v1/" + path;
+    const res = await fetch(url, {
+      ...options,
+      headers: {
+        "Content-Type": "application/json",
+        "apikey": state.settings.supabaseKey,
+        "Authorization": "Bearer " + state.settings.supabaseKey,
+        "Prefer": "return=representation",
+        ...(options.headers || {})
+      }
+    });
+    if (!res.ok) throw new Error(await res.text());
+    const text = await res.text();
+    return text ? JSON.parse(text) : [];
+  }
+
+  async function syncFromCloud(notify = false) {
+    const badge = document.getElementById("syncBadge");
+    if (!isCloudReady()) {
+      badge.textContent = "MODE LOCAL";
+      badge.classList.remove("cloud");
+      renderAll();
+      return;
+    }
+    try {
+      const [creators, destinations, campaigns, links] = await Promise.all([
+        sbFetch("creators?select=*&order=created_at.desc"),
+        sbFetch("telegram_destinations?select=*&order=created_at.desc"),
+        sbFetch("campaigns?select=*&order=created_at.desc"),
+        sbFetch("tracking_links?select=*&order=created_at.desc")
+      ]);
+      state.creators = creators;
+      state.destinations = destinations;
+      state.campaigns = campaigns;
+      state.links = links;
+      saveState();
+      badge.textContent = "CLOUD ACTIF";
+      badge.classList.add("cloud");
+      renderAll();
+      if (notify) showToast("Synchronisé avec Supabase");
+    } catch (err) {
+      badge.textContent = "ERREUR CLOUD";
+      badge.classList.remove("cloud");
+      if (notify) showToast("Vérifiez l'URL et la clé Supabase");
+    }
+  }
+
+  async function handleCreateCreator(e) {
+    e.preventDefault();
+    const name = document.getElementById("creatorName").value.trim();
+    const niche = document.getElementById("creatorNiche").value.trim();
+    if (!name) return;
+    if (isCloudReady()) {
+      const [created] = await sbFetch("creators", { method: "POST", body: JSON.stringify({ name, niche }) });
+      state.creators.unshift(created);
+    } else {
+      state.creators.unshift({ id: uid(), name, niche, status: "active" });
+    }
+    saveState();
+    e.target.reset();
+    renderAll();
+    showToast("Créatrice ajoutée");
+  }
+
+  async function handleCreateDestination(e) {
+    e.preventDefault();
+    const label = document.getElementById("destLabel").value.trim();
+    const dest_type = document.getElementById("destType").value;
+    const telegram_url = document.getElementById("destUrl").value.trim();
+    const creator_id = document.getElementById("destCreator").value || null;
+    if (!label || !telegram_url) return;
+    if (isCloudReady()) {
+      const [created] = await sbFetch("telegram_destinations", {
+        method: "POST",
+        body: JSON.stringify({ label, dest_type, telegram_url, creator_id, is_active: true })
+      });
+      state.destinations.unshift(created);
+    } else {
+      state.destinations.unshift({ id: uid(), label, dest_type, telegram_url, creator_id, is_active: true });
+    }
+    saveState();
+    e.target.reset();
+    renderAll();
+    showToast("Destination Telegram enregistrée");
+  }
+
+  async function handleCreateCampaign(e) {
+    e.preventDefault();
+    const name = document.getElementById("campName").value.trim();
+    const source = document.getElementById("campSource").value.trim();
+    const objective = document.getElementById("campObj").value.trim();
+    if (!name) return;
+    if (isCloudReady()) {
+      const [created] = await sbFetch("campaigns", {
+        method: "POST",
+        body: JSON.stringify({ name, source, objective })
+      });
+      state.campaigns.unshift(created);
+    } else {
+      state.campaigns.unshift({ id: uid(), name, source, objective });
+    }
+    saveState();
+    e.target.reset();
+    renderAll();
+    showToast("Campagne créée");
+  }
+
+  async function handleCreateLink(e) {
+    e.preventDefault();
+    const slug = document.getElementById("linkSlug").value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, "");
+    const source = document.getElementById("linkSource").value;
+    const campaign_id = document.getElementById("linkCampaign").value || null;
+    const creator_id = document.getElementById("linkCreator").value || null;
+    const destination_id = document.getElementById("linkDestination").value;
+    if (!slug || !destination_id) {
+      showToast("Créez d'abord une destination Telegram");
+      return;
+    }
+    if (isCloudReady()) {
+      try {
+        const [created] = await sbFetch("tracking_links", {
+          method: "POST",
+          body: JSON.stringify({ slug, source, campaign_id, creator_id, destination_id })
+        });
+        state.links.unshift(created);
+      } catch (err) {
+        showToast("Ce code court existe déjà");
+        return;
+      }
+    } else {
+      if (state.links.some(l => l.slug === slug)) {
+        showToast("Ce code court existe déjà");
+        return;
+      }
+      state.links.unshift({
+        id: uid(), slug, source, campaign_id, creator_id, destination_id,
+        clicks_count: 0, conversions_count: 0
+      });
+    }
+    saveState();
+    e.target.reset();
+    renderAll();
+    showToast("Lien de suivi créé");
+  }
+
+  async function incrementConversion(linkId) {
+    const link = state.links.find(l => l.id === linkId);
+    if (!link) return;
+    const nextVal = (link.conversions_count || 0) + 1;
+    link.conversions_count = nextVal;
+    if (isCloudReady()) {
+      await sbFetch(`tracking_links?id=eq.${linkId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ conversions_count: nextVal })
+      });
+    }
+    saveState();
+    renderAll();
+    showToast("+1 conversion enregistrée");
+  }
+
+  async function simulateLocalClick(linkId) {
+    const link = state.links.find(l => l.id === linkId);
+    if (!link) return;
+    const dest = state.destinations.find(d => d.id === link.destination_id);
+    if (!isCloudReady()) {
+      link.clicks_count = (link.clicks_count || 0) + 1;
+      saveState();
+      renderAll();
+      if (dest) window.open(dest.telegram_url, "_blank");
+    } else {
+      window.open(`${window.location.origin}/r/${link.slug}`, "_blank");
+    }
+  }
+
+  async function deleteItem(table, id) {
+    if (isCloudReady()) {
+      await sbFetch(`${table}?id=eq.${id}`, { method: "DELETE" });
+    }
+    if (table === "creators") state.creators = state.creators.filter(x => x.id !== id);
+    if (table === "telegram_destinations") state.destinations = state.destinations.filter(x => x.id !== id);
+    if (table === "campaigns") state.campaigns = state.campaigns.filter(x => x.id !== id);
+    if (table === "tracking_links") state.links = state.links.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+    showToast("Élément supprimé");
+  }
+
+  function copyLink(slug) {
+    const url = `${window.location.origin}/r/${slug}`;
+    navigator.clipboard?.writeText(url);
+    showToast("Lien copié : " + url);
+  }
+
+  function saveSettings() {
+    state.settings.supabaseUrl = document.getElementById("cfgUrl").value.trim();
+    state.settings.supabaseKey = document.getElementById("cfgKey").value.trim();
+    state.settings.adminPass = document.getElementById("cfgPass").value.trim();
+    saveState();
+    syncFromCloud(true);
+  }
+
+  function unlockApp() {
+    const val = document.getElementById("unlockInput").value;
+    if (val === state.settings.adminPass) {
+      document.getElementById("lockScreen").classList.add("hidden");
+    } else {
+      showToast("Mot de passe incorrect");
+    }
+  }
+
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "royal-creator-backup.json";
+    a.click();
+  }
+
+  function exportCsv() {
+    const rows = [["slug", "source", "clicks", "conversions", "url"]];
+    state.links.forEach(l => {
+      rows.push([
+        l.slug,
+        l.source,
+        l.clicks_count || 0,
+        l.conversions_count || 0,
+        `${window.location.origin}/r/${l.slug}`
+      ]);
+    });
+    const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "royal-creator-liens.csv";
+    a.click();
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        state = { ...state, ...data };
+        saveState();
+        renderAll();
+        showToast("Sauvegarde restaurée");
+      } catch (err) {
+        showToast("Fichier invalide");
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function renderAll() {
+    const totalClicks = state.links.reduce((a, b) => a + (b.clicks_count || 0), 0);
+    const totalConv = state.links.reduce((a, b) => a + (b.conversions_count || 0), 0);
+    document.getElementById("kpiClicks").textContent = totalClicks;
+    document.getElementById("kpiConv").textContent = totalConv;
+    document.getElementById("kpiLinks").textContent = state.links.length;
+    document.getElementById("kpiDest").textContent = state.destinations.length;
+
+    const creatorOpts = `<option value="">-- Aucune --</option>` +
+      state.creators.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+    document.getElementById("linkCreator").innerHTML = creatorOpts;
+    document.getElementById("destCreator").innerHTML = creatorOpts;
+
+    const currentFilterCreator = document.getElementById("filterCreator").value || "";
+    document.getElementById("filterCreator").innerHTML = `<option value="">Toutes créatrices</option>` +
+      state.creators.map(c => `<option value="${c.id}" ${c.id === currentFilterCreator ? "selected" : ""}>${c.name}</option>`).join("");
+
+    document.getElementById("linkCampaign").innerHTML = `<option value="">-- Aucune --</option>` +
+      state.campaigns.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+
+    document.getElementById("linkDestination").innerHTML = state.destinations.length
+      ? state.destinations.map(d => `<option value="${d.id}">${d.label}</option>`).join("")
+      : `<option value="">Créez d'abord une destination dans l'onglet Telegram</option>`;
+
+    const filterSrc = document.getElementById("filterSource").value || "";
+    const filteredLinks = state.links.filter(l => {
+      if (filterSrc && l.source !== filterSrc) return false;
+      if (currentFilterCreator && l.creator_id !== currentFilterCreator) return false;
+      return true;
+    });
+
+    document.getElementById("dashboardLinksList").innerHTML = filteredLinks.length
+      ? filteredLinks.map(l => {
+          const dest = state.destinations.find(d => d.id === l.destination_id);
+          const creator = state.creators.find(c => c.id === l.creator_id);
+          const fullUrl = `${window.location.origin}/r/${l.slug}`;
+          return `
+            <div class="item">
+              <div class="item-head">
+                <span class="item-title">/r/${l.slug}</span>
+                <span class="pill">${l.source}</span>
+              </div>
+              <div class="item-sub">${fullUrl}</div>
+              <div class="item-sub">Destination : <strong>${dest ? dest.label : "Supprimée"}</strong> ${creator ? "• " + creator.name : ""}</div>
+              <div class="item-sub" style="margin-top:6px;color:#fff">
+                Clics : <strong>${l.clicks_count || 0}</strong> &nbsp;|&nbsp; Conversions : <strong>${l.conversions_count || 0}</strong>
+              </div>
+              <div class="row-actions">
+                <button type="button" class="small" onclick="copyLink('${l.slug}')">Copier lien</button>
+                <button type="button" class="secondary small" onclick="simulateLocalClick('${l.id}')">Tester</button>
+                <button type="button" class="secondary small" onclick="incrementConversion('${l.id}')">+1 Conv.</button>
+                <button type="button" class="danger small" onclick="deleteItem('tracking_links','${l.id}')">Suppr.</button>
+              </div>
+            </div>
+          `;
+        }).join("")
+      : `<p class="item-sub">Aucun lien correspondant. Allez dans l'onglet <strong>Telegram</strong> puis <strong>Liens</strong>.</p>`;
+
+    const typeLabels = { channel: "Canal", group: "Groupe", private_link: "Lien privé", creator_promo: "Lien créatrice" };
+    document.getElementById("destinationsList").innerHTML = state.destinations.length
+      ? state.destinations.map(d => `
+          <div class="item">
+            <div class="item-head">
+              <span class="item-title">${d.label}</span>
+              <span class="pill">${typeLabels[d.dest_type] || d.dest_type}</span>
+            </div>
+            <div class="item-sub">${d.telegram_url}</div>
+            <div class="row-actions">
+              <button type="button" class="danger small" onclick="deleteItem('telegram_destinations','${d.id}')">Supprimer</button>
+            </div>
+          </div>
+        `).join("")
+      : `<p class="item-sub">Aucune destination enregistrée.</p>`;
+
+    document.getElementById("creatorsList").innerHTML = state.creators.length
+      ? state.creators.map(c => `
+          <div class="item">
+            <div class="item-head">
+              <span class="item-title">${c.name}</span>
+              <span class="item-sub">${c.niche || ""}</span>
+            </div>
+            <div class="row-actions">
+              <button type="button" class="danger small" onclick="deleteItem('creators','${c.id}')">Supprimer</button>
+            </div>
+          </div>
+        `).join("")
+      : `<p class="item-sub">Aucune créatrice ajoutée.</p>`;
+
+    document.getElementById("campaignsList").innerHTML = state.campaigns.length
+      ? state.campaigns.map(c => `
+          <div class="item">
+            <div class="item-head">
+              <span class="item-title">${c.name}</span>
+              <span class="pill">${c.source}</span>
+            </div>
+            <div class="item-sub">${c.objective || ""}</div>
+            <div class="row-actions">
+              <button type="button" class="danger small" onclick="deleteItem('campaigns','${c.id}')">Supprimer</button>
+            </div>
+          </div>
+        `).join("")
+      : `<p class="item-sub">Aucune campagne créée.</p>`;
+
+    document.getElementById("cfgUrl").value = state.settings.supabaseUrl || "";
+    document.getElementById("cfgKey").value = state.settings.supabaseKey || "";
+    document.getElementById("cfgPass").value = state.settings.adminPass || "";
+  }
+
+  loadState();
+  if (state.settings.adminPass) {
+    document.getElementById("lockScreen").classList.remove("hidden");
+  }
+  const savedTab = localStorage.getItem(TAB_KEY) || "dashboard";
+  switchTab(savedTab);
+  renderAll();
+  if (isCloudReady()) syncFromCloud(false);
+</script>
+</body>
+</html>
